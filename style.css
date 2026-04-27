@@ -1,0 +1,183 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background-color: #f8f9fb;
+  padding: 48px 24px;
+}
+
+#container {
+  max-width: 672px;
+  margin: 0 auto;
+}
+
+#topo {
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+#topo h1 {
+  font-family: 'Fraunces', serif;
+  font-size: 28px;
+  font-weight: 700;
+  color: #1e293b;
+}
+
+#topo p {
+  font-size: 13px;
+  color: #94a3b8;
+  margin-top: 4px;
+}
+
+#formulario {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 32px;
+}
+
+#formulario input[type="text"] {
+  flex: 1;
+  padding: 14px 20px;
+  border: 1.5px solid #e2e8f0;
+  font-size: 15px;
+  outline: none;
+  background: #fff;
+  font-family: inherit;
+}
+
+#formulario input[type="date"] {
+  padding: 14px 16px;
+  border: 1.5px solid #e2e8f0;
+  font-size: 14px;
+  outline: none;
+  background: #fff;
+  color: #334155;
+  font-family: inherit;
+}
+
+#formulario input:focus {
+  border-color: #3b82f6;
+}
+
+#formulario button {
+  padding: 14px 28px;
+  background: #3b82f6;
+  color: #fff;
+  font-weight: 600;
+  font-size: 15px;
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+#formulario button:hover {
+  background: #2563eb;
+}
+
+/* cada tarefa */
+.tarefa {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  background: #fff;
+  border: 1.5px solid #f1f5f9;
+  margin-bottom: 8px;
+  animation: aparecer 0.3s ease-out;
+}
+
+.tarefa:hover {
+  border-color: #e2e8f0;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+}
+
+.tarefa:hover .btnDeletar {
+  opacity: 1;
+}
+
+@keyframes aparecer {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.btnCheck {
+  width: 22px;
+  height: 22px;
+  border: 2px solid #cbd5e1;
+  background: transparent;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  flex-shrink: 0;
+  transition: all 0.2s;
+}
+
+.btnCheck:hover {
+  transform: scale(1.15);
+}
+
+.textoTarefa {
+  flex: 1;
+  font-size: 15px;
+  color: #334155;
+}
+
+/* texto riscado quando concluida */
+.textoTarefa.concluida {
+  text-decoration: line-through;
+  color: #94a3b8;
+}
+
+.dataTarefa {
+  font-size: 12px;
+  font-weight: 600;
+  color: #64748b;
+  background: #f1f5f9;
+  padding: 4px 10px;
+  white-space: nowrap;
+}
+
+.btnDeletar {
+  width: 28px;
+  height: 28px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  margin-left: 4px;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+#semTarefas {
+  text-align: center;
+  padding: 64px 0;
+  color: #94a3b8;
+  font-size: 15px;
+}
+
+#semTarefas i {
+  width: 36px;
+  height: 36px;
+  color: #3b82f6;
+  margin-bottom: 12px;
+}
+
+input::placeholder {
+  color: #a0aec0;
+}

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PriorizaAí</title>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="container">
+
+  <div id="topo">
+    <h1>PriorizaAí</h1>
+    <p id="contador">0 tarefas</p>
+  </div>
+
+  <div id="formulario">
+    <input type="text" id="inputTarefa" placeholder="O que você precisa fazer?">
+    <input type="date" id="inputData">
+    <button onclick="adicionarTarefa()">Adicionar</button>
+  </div>
+
+  <div id="listaTarefas"></div>
+
+  <div id="semTarefas">
+    <i data-lucide="clipboard-list"></i>
+    <p>Nenhuma tarefa ainda. Adicione uma acima!</p>
+  </div>
+
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
