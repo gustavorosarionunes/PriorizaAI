@@ -34,6 +34,9 @@ Não é necessário instalar dependências.
 2. Coloque todos na mesma pasta
 3. Abra o arquivo `index.html` no navegador
 
+## Link GitHub
+https://github.com/gustavorosarionunes/PriorizaAI.git
+
 ## Autor
 
 Desenvolvido por **Gustavo do Rosário Nunes**
