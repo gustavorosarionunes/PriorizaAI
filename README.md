@@ -13,6 +13,7 @@ O **PriorizaAí** é uma aplicação simples de gerenciamento de tarefas (to-do 
 * Desmarcar tarefas concluídas
 * Remover tarefas da lista
 * Exibir progresso (tarefas concluídas vs total)
+* Persistência automática no navegador (`localStorage`)
 
 ## Tecnologias utilizadas
 

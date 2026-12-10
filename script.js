@@ -1,127 +1,130 @@
-var tarefas = [];
-var proximoId = 0;
+const STORAGE_KEY = 'priorizaai_tarefas_v1';
+
+let tarefas = carregarTarefas();
+let proximoId = tarefas.reduce((max, t) => Math.max(max, t.id + 1), 0);
 
 lucide.createIcons();
 
-function adicionarTarefa() {
-  var texto = document.getElementById('inputTarefa').value.trim();
-  var data = document.getElementById('inputData').value;
+function carregarTarefas() {
+  try {
+    const salvo = localStorage.getItem(STORAGE_KEY);
+    const lista = salvo ? JSON.parse(salvo) : [];
+    return Array.isArray(lista) ? lista : [];
+  } catch {
+    return [];
+  }
+}
 
-  if (texto == '' || data == '') {
+function salvarTarefas() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(tarefas));
+  } catch {
+    // ignora falha caso o navegador bloqueie localStorage
+  }
+}
+
+function adicionarTarefa() {
+  const inputTexto = document.getElementById('inputTarefa');
+  const inputData = document.getElementById('inputData');
+  const texto = inputTexto.value.trim();
+  const data = inputData.value;
+
+  if (!texto || !data) {
     alert('Preencha todos os campos!');
     return;
   }
 
-  var novaTarefa = {
-    id: proximoId,
-    texto: texto,
-    data: data,
+  tarefas.push({
+    id: proximoId++,
+    texto,
+    data,
     concluida: false
-  };
+  });
 
-  proximoId++;
-  tarefas.push(novaTarefa);
-
-  document.getElementById('inputTarefa').value = '';
-  document.getElementById('inputData').value = '';
-
-  console.log('tarefa adicionada:', novaTarefa);
-
+  salvarTarefas();
+  inputTexto.value = '';
+  inputData.value = '';
   mostrarTarefas();
 }
 
-// deixa apertar enter no input de texto tambem
-document.getElementById('inputTarefa').addEventListener('keypress', function(e) {
+document.getElementById('inputTarefa').addEventListener('keydown', (e) => {
   if (e.key === 'Enter') {
     adicionarTarefa();
   }
 });
 
 function mostrarTarefas() {
-  var lista = document.getElementById('listaTarefas');
-  var semTarefas = document.getElementById('semTarefas');
-  var contador = document.getElementById('contador');
+  const lista = document.getElementById('listaTarefas');
+  const semTarefas = document.getElementById('semTarefas');
+  const contador = document.getElementById('contador');
 
-  lista.innerHTML = '';
+  lista.replaceChildren();
 
-  var total = tarefas.length;
-  var concluidas = 0;
+  const total = tarefas.length;
+  const concluidas = tarefas.filter((t) => t.concluida).length;
 
-  for (var i = 0; i < tarefas.length; i++) {
-    if (tarefas[i].concluida == true) {
-      concluidas++;
-    }
-  }
-
-  if (total == 0) {
+  if (total === 0) {
     semTarefas.style.display = 'block';
     contador.textContent = '0 tarefas';
     return;
   }
 
   semTarefas.style.display = 'none';
-  contador.textContent = concluidas + ' de ' + total + ' concluída(s)';
+  contador.textContent = `${concluidas} de ${total} concluída(s)`;
 
-  // ordena: pendentes primeiro, depois por data
-  var ordenadas = tarefas.slice();
-  ordenadas.sort(function(a, b) {
-    if (a.concluida != b.concluida) {
-      if (a.concluida) return 1;
-      return -1;
-    }
-    return new Date(a.data) - new Date(b.data);
+  const ordenadas = [...tarefas].sort((a, b) => {
+    if (a.concluida !== b.concluida) return a.concluida ? 1 : -1;
+    return String(a.data).localeCompare(String(b.data));
   });
 
-  for (var j = 0; j < ordenadas.length; j++) {
-    var tarefa = ordenadas[j];
+  for (const tarefa of ordenadas) {
+    const partesData = String(tarefa.data).split('-');
+    const dataFormatada = partesData.length === 3
+      ? `${partesData[2]}/${partesData[1]}/${partesData[0]}`
+      : tarefa.data;
 
-    var partesData = tarefa.data.split('-');
-    var dataFormatada = partesData[2] + '/' + partesData[1] + '/' + partesData[0];
-
-    var div = document.createElement('div');
+    const div = document.createElement('div');
     div.className = 'tarefa';
 
-    var checkStyle = tarefa.concluida
-      ? 'background:#3b82f6; border-color:#3b82f6;'
-      : '';
+    const btnCheck = document.createElement('button');
+    btnCheck.className = 'btnCheck';
+    if (tarefa.concluida) {
+      btnCheck.style.background = '#3b82f6';
+      btnCheck.style.borderColor = '#3b82f6';
+      const iconCheck = document.createElement('i');
+      iconCheck.setAttribute('data-lucide', 'check');
+      iconCheck.style.cssText = 'width:14px;height:14px;color:#fff;';
+      btnCheck.appendChild(iconCheck);
+    }
+    btnCheck.addEventListener('click', () => {
+      const alvo = tarefas.find((t) => t.id === tarefa.id);
+      if (alvo) alvo.concluida = !alvo.concluida;
+      salvarTarefas();
+      mostrarTarefas();
+    });
 
-    var textoClasse = tarefa.concluida ? 'textoTarefa concluida' : 'textoTarefa';
+    const spanTexto = document.createElement('span');
+    spanTexto.className = tarefa.concluida ? 'textoTarefa concluida' : 'textoTarefa';
+    spanTexto.textContent = tarefa.texto;
 
-    var dataOpacity = tarefa.concluida ? 'opacity:0.5;' : '';
+    const spanData = document.createElement('span');
+    spanData.className = 'dataTarefa';
+    if (tarefa.concluida) spanData.style.opacity = '0.5';
+    spanData.textContent = dataFormatada;
 
-    div.innerHTML =
-      '<button class="btnCheck" style="' + checkStyle + '">' +
-        (tarefa.concluida ? '<i data-lucide="check" style="width:14px;height:14px;color:#fff;"></i>' : '') +
-      '</button>' +
-      '<span class="' + textoClasse + '">' + tarefa.texto + '</span>' +
-      '<span class="dataTarefa" style="' + dataOpacity + '">' + dataFormatada + '</span>' +
-      '<button class="btnDeletar"><i data-lucide="x" style="width:16px;height:16px;color:#e11d48;"></i></button>';
+    const btnDeletar = document.createElement('button');
+    btnDeletar.className = 'btnDeletar';
+    const iconDel = document.createElement('i');
+    iconDel.setAttribute('data-lucide', 'x');
+    iconDel.style.cssText = 'width:16px;height:16px;color:#e11d48;';
+    btnDeletar.appendChild(iconDel);
+    btnDeletar.addEventListener('click', () => {
+      tarefas = tarefas.filter((t) => t.id !== tarefa.id);
+      salvarTarefas();
+      mostrarTarefas();
+    });
 
-    // uso closure pra nao perder o id dentro do loop
-    // aprendi isso no youtube pq tava sempre pegando o id errado
-    (function(idAtual) {
-      div.querySelector('.btnCheck').addEventListener('click', function() {
-        for (var k = 0; k < tarefas.length; k++) {
-          if (tarefas[k].id == idAtual) {
-            tarefas[k].concluida = !tarefas[k].concluida;
-            break;
-          }
-        }
-        mostrarTarefas();
-      });
-
-      div.querySelector('.btnDeletar').addEventListener('click', function() {
-        var novaLista = [];
-        for (var k = 0; k < tarefas.length; k++) {
-          if (tarefas[k].id != idAtual) {
-            novaLista.push(tarefas[k]);
-          }
-        }
-        tarefas = novaLista;
-        mostrarTarefas();
-      });
-    })(tarefa.id);
-
+    div.append(btnCheck, spanTexto, spanData, btnDeletar);
     lista.appendChild(div);
   }
 
